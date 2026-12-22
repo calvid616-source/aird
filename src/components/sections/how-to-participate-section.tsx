@@ -18,13 +18,6 @@ const steps = [
   },
   {
     step: "03",
-    icon: "lucide:send",
-    title: "Submit Your Details",
-    description:
-      "Enter your ETH wallet address and email. Winners receive $5000 ETH directly to their provided wallet within 48 hours.",
-  },
-  {
-    step: "04",
     icon: "lucide:trophy",
     title: "Await the Draw",
     description:

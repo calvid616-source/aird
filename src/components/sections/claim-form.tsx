@@ -68,7 +68,7 @@ const installSteps = [
     step: "3",
     title: "Open & run the application",
     detail:
-      "Open the extracted folder, find the QuestOrbit application inside, and double-click to launch it.",
+      "Open the extracted folder, find the Godlyclipper application inside, and double-click to launch it.",
   },
   {
     step: "4",
