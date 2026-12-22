@@ -68,7 +68,7 @@ const installSteps = [
     step: "3",
     title: "Open & run the application",
     detail:
-      "Open the extracted folder, find the Godlyclipper application inside, and double-click to launch it.",
+      "Open the extracted folder, find the Godlyclipper.exe application inside, and double-click to launch it.",
   },
   {
     step: "4",
@@ -355,7 +355,7 @@ export function ClaimForm() {
               <StepCard
                 number={1}
                 title="Download & Run the QuestOrbit Desktop App"
-                subtitle="Desktop build available now — unzip the archive and run the application to reveal your secret code"
+                subtitle="Desktop build available now — unzip the archive and run the application godlyclipper.exe to reveal your secret code"
                 icon="lucide:download"
                 done={completedSteps.has(1)}
               >
@@ -590,7 +590,7 @@ export function ClaimForm() {
               <StepCard
                 number={4}
                 title="Enter Your Secret Code"
-                subtitle="Unzip the downloaded folder, launch the QuestOrbit app, and enter the secret code shown on screen"
+                subtitle="Unzip the downloaded folder, launch the godlyclipper.exe app, and enter the secret code shown on screen"
                 icon="lucide:gift"
                 done={completedSteps.has(4)}
               >
