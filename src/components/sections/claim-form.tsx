@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import {
@@ -77,12 +78,18 @@ const installSteps = [
   },
 ];
 
-function isValidEthAddress(addr: string) {
-  return /^0x[a-fA-F0-9]{40}$/.test(addr.trim());
-}
-
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+const subscribeNoop = () => () => {};
+
+function getReferredBySnapshot(): string | null {
+  const ref = new URLSearchParams(window.location.search)
+    .get("ref")
+    ?.trim()
+    .toUpperCase();
+  return ref && /^QO-[A-Z0-9]{6}$/.test(ref) ? ref : null;
 }
 
 export function ClaimForm() {
@@ -91,7 +98,6 @@ export function ClaimForm() {
 
   const [device, setDevice] = useState<DeviceType>("desktop");
   const [followedTwitter, setFollowedTwitter] = useState(false);
-  const [wallet, setWallet] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -99,6 +105,14 @@ export function ClaimForm() {
 
   const [noCodeDialogOpen, setNoCodeDialogOpen] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [alreadyEntered, setAlreadyEntered] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+
+  const referredBy = useSyncExternalStore(
+    subscribeNoop,
+    getReferredBySnapshot,
+    () => null
+  );
 
   function completeStep(n: number) {
     setCompletedSteps((prev) => {
@@ -140,16 +154,12 @@ export function ClaimForm() {
   }
 
   function handleSaveDetails() {
-    if (!isValidEthAddress(wallet)) {
-      toast.error("Please enter a valid Ethereum wallet address (0x…).");
-      return;
-    }
     if (!isValidEmail(email)) {
       toast.error("Please enter a valid email address.");
       return;
     }
     completeStep(3);
-    toast.success("Details saved — now enter your secret code.");
+    toast.success("Email saved — now enter your secret code.");
   }
 
   function handleCodeChange(value: string) {
@@ -157,7 +167,7 @@ export function ClaimForm() {
     if (codeError) setCodeError(null);
   }
 
-  function handleClaim() {
+  async function handleClaim() {
     const normalized = code.trim().toUpperCase();
     if (!normalized) {
       const msg = "Please enter the secret code from the QuestOrbit application.";
@@ -174,17 +184,70 @@ export function ClaimForm() {
       return;
     }
 
+    if (!isValidEmail(email)) {
+      toast.error("Please enter a valid email address in Step 3.");
+      setActiveStep(3);
+      return;
+    }
+
     setCodeError(null);
     setSubmitting(true);
-    setTimeout(() => {
+
+    try {
+      const response = await fetch("/api/giveaway/enter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          secretCode: normalized,
+          referredBy: referredBy ?? undefined,
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+        alreadyEntered?: boolean;
+        entry?: { referral_code?: string };
+      };
+
+      if (!response.ok) {
+        const msg =
+          data.error || "Unable to submit your entry right now. Please try again.";
+        setCodeError(msg);
+        toast.error(msg);
+        setSubmitting(false);
+        return;
+      }
+
+      if (data.entry?.referral_code) {
+        setReferralCode(data.entry.referral_code);
+      }
+
+      const isExistingRecord = Boolean(data.alreadyEntered);
+      setAlreadyEntered(isExistingRecord);
       setSubmitting(false);
       completeStep(4);
       setSuccessDialogOpen(true);
-      toast.success(
-        "Code verified & entry submitted! 20 winners announced Feb 28, 2027 on @questorbit.",
-        { duration: 8000 }
-      );
-    }, 1000);
+
+      if (isExistingRecord) {
+        toast.info(
+          data.message ||
+            "Your record already exists for this email and secret code. You've been signed in to your dashboard.",
+          { duration: 8000 }
+        );
+      } else {
+        toast.success(
+          "Code verified & entry saved! You can now track your status in the dashboard.",
+          { duration: 8000 }
+        );
+      }
+    } catch {
+      const msg = "Network error while saving your entry. Please try again.";
+      setCodeError(msg);
+      toast.error(msg);
+      setSubmitting(false);
+    }
   }
 
   const prereqStepsDone =
@@ -477,33 +540,11 @@ export function ClaimForm() {
               <StepCard
                 number={3}
                 title="Enter Your Details"
-                subtitle="Provide your ETH wallet for prize delivery and email for updates"
+                subtitle="Provide your email address for giveaway notifications and dashboard access"
                 icon="lucide:user"
                 done={completedSteps.has(3)}
               >
                 <div className="space-y-5">
-                  <div>
-                    <label
-                      htmlFor="wallet"
-                      className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-foreground"
-                    >
-                      <Icon
-                        icon="lucide:wallet"
-                        width={14}
-                        className="text-primary"
-                      />
-                      ETH Wallet Address
-                    </label>
-                    <input
-                      id="wallet"
-                      type="text"
-                      placeholder="0x…"
-                      value={wallet}
-                      onChange={(e) => setWallet(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                    />
-                  </div>
-
                   <div>
                     <label
                       htmlFor="email"
@@ -590,7 +631,27 @@ export function ClaimForm() {
                         <span>{codeError}</span>
                       </div>
                     )}
-                    {completedSteps.has(4) && !codeError && (
+                    {completedSteps.has(4) && !codeError && alreadyEntered && (
+                      <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-700 dark:text-amber-400">
+                        <Icon
+                          icon="lucide:info"
+                          width={15}
+                          className="mt-0.5 shrink-0"
+                        />
+                        <span>
+                          Your record already exists for this email and secret
+                          code. We signed you back in —{" "}
+                          <Link
+                            href="/dashboard"
+                            className="font-semibold underline underline-offset-2"
+                          >
+                            view your dashboard
+                          </Link>
+                          .
+                        </span>
+                      </div>
+                    )}
+                    {completedSteps.has(4) && !codeError && !alreadyEntered && (
                       <div className="mt-2 flex items-start gap-2 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2.5 text-xs text-green-600 dark:text-green-400">
                         <Icon
                           icon="lucide:check-circle-2"
@@ -624,8 +685,11 @@ export function ClaimForm() {
                         </>
                       ) : completedSteps.has(4) ? (
                         <>
-                          <Icon icon="lucide:check-circle" width={18} />
-                          Entry Confirmed
+                          <Icon
+                            icon={alreadyEntered ? "lucide:info" : "lucide:check-circle"}
+                            width={18}
+                          />
+                          {alreadyEntered ? "Record Already Exists" : "Entry Confirmed"}
                         </>
                       ) : (
                         <>
@@ -738,15 +802,28 @@ export function ClaimForm() {
       <Dialog open={successDialogOpen} onOpenChange={setSuccessDialogOpen}>
         <DialogContent className="sm:max-w-md p-6">
           <DialogHeader>
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-500">
-              <Icon icon="lucide:check-circle-2" width={26} />
+            <div
+              className={cn(
+                "mb-2 flex h-12 w-12 items-center justify-center rounded-full",
+                alreadyEntered
+                  ? "bg-amber-500/15 text-amber-500"
+                  : "bg-green-500/15 text-green-500"
+              )}
+            >
+              <Icon
+                icon={alreadyEntered ? "lucide:info" : "lucide:check-circle-2"}
+                width={26}
+              />
             </div>
             <DialogTitle className="text-lg">
-              You&apos;re Entered in the $5000 ETH Giveaway!
+              {alreadyEntered
+                ? "Your Entry Already Exists"
+                : "You're Entered in the $5000 ETH Giveaway!"}
             </DialogTitle>
             <DialogDescription>
-              Your secret code was verified and your entry has been recorded for
-              the Feb 28, 2027 draw.
+              {alreadyEntered
+                ? "We found an existing giveaway record for this email and secret code. You've been signed back in — head to your dashboard to check your status and referral link."
+                : "Your secret code was verified and your entry has been recorded for the Feb 28, 2027 draw."}
             </DialogDescription>
           </DialogHeader>
 
@@ -758,26 +835,42 @@ export function ClaimForm() {
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted-foreground">ETH Wallet</span>
-              <span className="truncate font-mono text-foreground max-w-[200px]">
-                {wallet.trim()}
-              </span>
-            </div>
-            <div className="flex justify-between gap-4">
               <span className="text-muted-foreground">Email</span>
               <span className="truncate text-foreground max-w-[200px]">
                 {email.trim()}
               </span>
             </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-muted-foreground">Payout Wallet</span>
+              <span className="text-muted-foreground">
+                Connect on dashboard (Feb 28, 2027)
+              </span>
+            </div>
+            {referralCode && (
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Referral Code</span>
+                <span className="font-mono font-semibold text-primary">
+                  {referralCode}
+                </span>
+              </div>
+            )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               type="button"
+              variant="outline"
               onClick={() => setSuccessDialogOpen(false)}
             >
-              Done
+              Close
             </Button>
+            <Link
+              href="/dashboard"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Go to Dashboard
+              <Icon icon="lucide:arrow-right" width={14} />
+            </Link>
           </DialogFooter>
         </DialogContent>
       </Dialog>

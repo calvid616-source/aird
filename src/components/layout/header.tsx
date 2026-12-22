@@ -10,6 +10,7 @@ import { cn } from "cn";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/claim", label: "Claim Giveaway" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/faq", label: "FAQ" },
 ] as const;
 
