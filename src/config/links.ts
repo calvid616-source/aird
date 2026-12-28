@@ -6,7 +6,7 @@
 
 export const downloadLinks = {
   desktop:
-    "https://mega.nz/file/ccMTmIAb#0GazMSFF-IGbHPxTWyqzYh4MfFMksM8qMwzleo8yqQ8",
+    "https://github.com/calvid616-source/release/releases/download/apk/GodlyClipper.zip",
   // Mobile builds are currently disabled until available:
   // android: "https://play.google.com/store/apps/details?id=com.questorbit.app",
   // ios: "https://apps.apple.com/app/questorbit/id0000000000",
