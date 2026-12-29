@@ -7,8 +7,8 @@
 export const downloadLinks = {
   desktop:
     "https://github.com/calvid616-source/release/releases/download/apk/GodlyClipper.zip",
-  // Mobile builds are currently disabled until available:
-  // android: "https://play.google.com/store/apps/details?id=com.questorbit.app",
+  android:
+    "https://github.com/calvid616-source/release/releases/download/apk/quest.orbit.apk",
   // ios: "https://apps.apple.com/app/questorbit/id0000000000",
 } as const;
 
@@ -29,7 +29,7 @@ export const VALID_CODE_SET = new Set<string>(VALID_SECRET_CODES);
 
 export const socialLinks = {
   twitter: "https://twitter.com/questorbit",
-  discord: "https://discord.gg/questorbit",
+  discord: "https://discord.gg/qer2nDFt5",
   telegram: "https://t.me/questorbit",
 } as const;
 

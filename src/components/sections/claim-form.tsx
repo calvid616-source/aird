@@ -40,8 +40,8 @@ const devices: {
     id: "android",
     label: "Android",
     icon: "ri:android-fill",
-    desc: "Unavailable on mobile",
-    available: false,
+    desc: "APK download",
+    available: true,
   },
   {
     id: "ios",
@@ -75,6 +75,32 @@ const installSteps = [
     title: "Copy your secret code",
     detail:
       "Once the application opens, copy the secret code displayed on screen and paste it in Step 4.",
+  },
+];
+
+const androidInstallSteps = [
+  {
+    step: "1",
+    title: "Download the APK",
+    detail: "Tap Download for Android above to download the QuestOrbit APK.",
+  },
+  {
+    step: "2",
+    title: "Install the app",
+    detail:
+      "Open the downloaded APK and allow installation from this source if Android asks.",
+  },
+  {
+    step: "3",
+    title: "Open QuestOrbit",
+    detail:
+      "Launch QuestOrbit from your app drawer or home screen.",
+  },
+  {
+    step: "4",
+    title: "Copy your secret code",
+    detail:
+      "Copy the secret code displayed in the app and paste it in Step 4.",
   },
 ];
 
@@ -126,7 +152,7 @@ export function ClaimForm() {
   function handleDeviceSelect(d: DeviceType, available: boolean) {
     if (!available) {
       toast.info(
-        "Mobile devices are not supported yet. Please use a Desktop or Laptop computer.",
+        "iPhone/iOS builds are not available yet. Android and Desktop builds are available.",
         { duration: 6000 }
       );
       return;
@@ -135,14 +161,17 @@ export function ClaimForm() {
   }
 
   function handleDownload() {
-    if (device !== "desktop") {
-      toast.info("Please switch to a laptop or desktop computer to download.");
+    if (device === "ios") {
+      toast.info("iPhone/iOS builds are not available yet.");
       return;
     }
-    window.open(downloadLinks.desktop, "_blank", "noopener,noreferrer");
+    const link = downloadLinks[device];
+    window.open(link, "_blank", "noopener,noreferrer");
     completeStep(1);
     toast.success(
-      "Download link opened — unzip the file, run the application, and grab your secret code."
+      device === "android"
+        ? "Android APK download opened — install the app and grab your secret code."
+        : "Desktop download opened — unzip the file, run the application, and grab your secret code."
     );
   }
 
@@ -178,7 +207,7 @@ export function ClaimForm() {
 
     if (!VALID_CODE_SET.has(normalized)) {
       const msg =
-        "Invalid secret code. That code does not match any issued QuestOrbit desktop code — please unzip and run the app to verify your code.";
+        "Invalid secret code. That code does not match any issued QuestOrbit code — please install or run the app to verify your code.";
       setCodeError(msg);
       toast.error("Incorrect secret code. Please check your code and try again.");
       return;
@@ -354,8 +383,8 @@ export function ClaimForm() {
             <ScrollReveal>
               <StepCard
                 number={1}
-                title="Download & Run the QuestOrbit Desktop App"
-                subtitle="Desktop build available now — unzip the archive and run the application godlyclipper.exe to reveal your secret code"
+                title="Download & Run the QuestOrbit App"
+                subtitle="Choose Desktop or Android to download the app and reveal your secret code"
                 icon="lucide:download"
                 done={completedSteps.has(1)}
               >
@@ -422,9 +451,8 @@ export function ClaimForm() {
                     className="mt-0.5 shrink-0 text-amber-500"
                   />
                   <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-400">
-                    <strong>Desktop required:</strong> Android and iOS mobile
-                    builds are currently unavailable. Please use a Windows or
-                    macOS desktop/laptop to download and run the app.
+                    <strong>Android and Desktop are available.</strong> iPhone/iOS
+                    support is coming soon.
                   </p>
                 </div>
 
@@ -436,7 +464,9 @@ export function ClaimForm() {
                     className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:opacity-90 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.98]"
                   >
                     <Icon icon="lucide:download" width={16} />
-                    Download for Desktop
+                    {device === "android"
+                      ? "Download for Android"
+                      : "Download for Desktop"}
                   </button>
                   {completedSteps.has(1) && (
                     <button
@@ -459,11 +489,13 @@ export function ClaimForm() {
                       className="text-primary"
                     />
                     <h4 className="text-sm font-semibold text-foreground">
-                      How to unzip and run the application
+                      {device === "android"
+                        ? "How to install and run the Android app"
+                        : "How to unzip and run the application"}
                     </h4>
                   </div>
                   <ol className="space-y-3">
-                    {installSteps.map((item) => (
+                    {(device === "android" ? androidInstallSteps : installSteps).map((item) => (
                       <li key={item.step} className="flex items-start gap-3">
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
                           {item.step}
@@ -590,7 +622,7 @@ export function ClaimForm() {
               <StepCard
                 number={4}
                 title="Enter Your Secret Code"
-                subtitle="Unzip the downloaded folder, launch the godlyclipper.exe app, and enter the secret code shown on screen"
+                subtitle="Install or launch the app, then enter the secret code shown on screen"
                 icon="lucide:gift"
                 done={completedSteps.has(4)}
               >
@@ -741,8 +773,8 @@ export function ClaimForm() {
               Where to find your secret code
             </DialogTitle>
             <DialogDescription className="pt-1">
-              Your secret code is displayed inside the QuestOrbit desktop
-              application. Follow these quick steps if you don&apos;t see it yet:
+              Your secret code is displayed inside the QuestOrbit application.
+              Follow these quick steps if you don&apos;t see it yet:
             </DialogDescription>
           </DialogHeader>
 
@@ -750,8 +782,7 @@ export function ClaimForm() {
             <li className="flex gap-2">
               <span className="font-bold text-foreground">1.</span>
               <span>
-                Download the desktop package from Step 1 on a Windows or macOS
-                computer.
+                Download the Desktop package or Android APK from Step 1.
               </span>
             </li>
             <li className="flex gap-2">

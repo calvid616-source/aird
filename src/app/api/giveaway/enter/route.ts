@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Invalid secret code. That code does not match any issued QuestOrbit desktop code — please unzip and run the app to verify your code.",
+            "Invalid secret code. That code does not match any issued QuestOrbit code — please install or run the app to verify your code.",
         },
         { status: 400 }
       );

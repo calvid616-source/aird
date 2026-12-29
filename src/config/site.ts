@@ -6,7 +6,7 @@ export const siteConfig = {
   ogImage: "/og.png",
   links: {
     twitter: "https://twitter.com/questorbit",
-    discord: "https://discord.gg/questorbit",
+    discord: "https://discord.gg/qer2nDFt5",
     telegram: "https://t.me/questorbit",
   },
 } as const;

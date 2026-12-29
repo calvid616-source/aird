@@ -161,7 +161,7 @@ export function Header() {
             <a href="https://twitter.com/questorbit" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Twitter">
               <Icon icon="ri:twitter-x-fill" width={18} />
             </a>
-            <a href="https://discord.gg/questorbit" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Discord">
+            <a href="https://discord.gg/qer2nDFt5" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Discord">
               <Icon icon="ri:discord-fill" width={18} />
             </a>
             <a href="https://t.me/questorbit" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Telegram">

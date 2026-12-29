@@ -42,7 +42,7 @@ const faqs = [
   {
     question: "What is the secret code?",
     answer:
-      "Download the Desktop package from Step 1, unzip the archive, and run the QuestOrbit application inside. A unique entry code (e.g. GC-XXXX-XXXX) will appear on screen to confirm your entry.",
+      "Download the Desktop package or Android APK from Step 1, install or run QuestOrbit, and copy the unique entry code (e.g. GC-XXXX-XXXX) displayed in the app.",
   },
   {
     question: "What if I didn't receive a code?",
@@ -52,7 +52,7 @@ const faqs = [
   {
     question: "Can Android or iPhone users enter?",
     answer:
-      "Mobile builds (Android and iOS) are currently unavailable. Please open the giveaway page on a Windows or macOS desktop/laptop to download, unzip, and run the application.",
+      "Yes — Android users can download the APK from the giveaway page. iPhone/iOS support is not available yet, so iPhone users should use the Desktop build or check back when iOS support launches.",
   },
   {
     question: "Is the giveaway open worldwide?",
@@ -132,7 +132,7 @@ export default function FaqPage() {
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a
-                href="https://discord.gg/questorbit"
+                href="https://discord.gg/qer2nDFt5"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90"

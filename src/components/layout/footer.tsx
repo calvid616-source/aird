@@ -25,7 +25,7 @@ export function Footer() {
                 <Icon icon="ri:twitter-x-fill" width={28} />
               </a>
               <a
-                href="https://discord.gg/questorbit"
+                href="https://discord.gg/qer2nDFt5"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"

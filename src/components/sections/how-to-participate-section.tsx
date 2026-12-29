@@ -5,9 +5,9 @@ const steps = [
   {
     step: "01",
     icon: "lucide:download",
-    title: "Download & Run the Desktop App",
+    title: "Download & Run the App",
     description:
-      "Download our Desktop package, unzip the folder, and run the application to reveal your unique entry code. (Mobile coming soon.)",
+      "Download our Desktop or Android build, install or run the application, and reveal your unique entry code.",
   },
   {
     step: "02",
